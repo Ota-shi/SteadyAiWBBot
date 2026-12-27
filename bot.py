@@ -1,62 +1,161 @@
-import os
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import Updater, CommandHandler, CallbackQueryHandler, CallbackContext, MessageHandler, Filters
-TOKEN=os.getenv("TOKEN"); 7088023034
-# ---- DATA LOOP E ----
-DATA={"8":{"BENGALI":["Podi Pisir Bormi Baksho","Harano Sur","Chader Pahar"],"MATHS":["Quadratic","Trigonometry"],"ENGLISH":["Happy Prince"],"SCIENCE":["Light","Heredity"],"HISTORY":["Swadeshi"],"GEOGRAPHY":["Climate"]},"9":{"BENGALI":["Himu","Dhaner Khet","Professor Shonku"],"MATHS":["Quadratic","Circle"],"ENGLISH":["Three Questions"],"SCIENCE":["Motion","Environment"],"HISTORY":["Freedom"],"GEOGRAPHY":["River"]},"10":{"BENGALI":["GyanChokkhu","Bohurupi","Pother Dabi","Nodir Bidroho","Adal Badal"],"MATHS":["Quadratic","Trigonometry","Circle"],"ENGLISH":["Happy Prince"],"SCIENCE":["Light","Heredity"],"HISTORY":["Swadeshi"],"GEOGRAPHY":["Climate"]},"11":{"BENGALI":["Galileo","Ke Bachay Ke Bache","Bharatborsho"],"MATHS":["Calculus"],"ENGLISH":["Eyes Have It"],"PHYSICS":["Mechanics"],"CHEMISTRY":["Organic"],"BIOLOGY":["Cell"]},"12":{"BENGALI":["Rupnaraner Kule","Mahasweta"],"MATHS":["Calculus"],"ENGLISH":["Strong Roots"],"PHYSICS":["Optics"],"CHEMISTRY":["Periodic Table"],"BIOLOGY":["Genetics"]}}
-SET={} # setpic, setcap, setqr er jonno
-def ans(ch): return f"📖 {ch} - 10 Marks - 200 Word\n\n✅ READY ANSWER:\n{ch} khub important chapter. Shuru te 3 line e porichoy dao - ke likheche, ki niye. Majhe 10 line e example + karon diye bariye likho - ke ki korlo, keno korlo, tarpor ki holo. Shesh e 2 line e sesh koro - ki shikhlam.\n\nExample: {ch} er mul choritro er kosto, sahos, sikhha diye 10 line hoye jabe.\n\nTai {ch} porle 10 e 10 pabe.\n--- 200 Word Complete ---"
-def kb(items,pre): return InlineKeyboardMarkup([[InlineKeyboardButton(x,callback_data=f"{pre}{x}")] for x in items])
-def is_admin(u): return u.effective_user.id==ADMIN
-def start(u,c): u.message.reply_text("👋 STEADY AI\nLanguage Select Koro:",reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🇧🇩 BENGALI",callback_data="lang_B"),InlineKeyboardButton("🇮🇳 HINGLISH",callback_data="lang_H")]]))
-def ai(u,c):
-    t=" ".join(c.args) if c.args else ""
-    u.message.reply_text(f"📚 {t}\n\nShuru 3 line, Majhe 10 line example diye, Shesh 2 line = 200 word! Example: {t} er golpo / sutro diye bariye likho." if t else "Likho: /ai GyanChokkhu keno?")
-# ---- ADMIN COMMANDS - LOOP E ----
+import os, random, time, threading
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ChatAction
+from telegram.ext import Updater, CommandHandler, CallbackQueryHandler, MessageHandler, Filters
+
+TOKEN1=os.getenv("TOKEN1"); TOKEN2=os.getenv("TOKEN2"); TOKEN3=os.getenv("TOKEN3")
+ADMIN=123456789
+SUPPORT="https://t.me/+9pacVks3-1djZWE1"
+CHAT_ON=False; GROUP_ID=None; MOOD="masti"
+USERS=set(); GROUPS=set(); BLOCKED=set()
+
+# Har bot ka alag pic/cap
+SET={"Tikku":{"pic":None,"cap":"Hey {name}, welcome! Me Tikku hu"},"Susu":{"pic":None,"cap":"Hi {name}, welcome! Me Susu hu"},"Richu":{"pic":None,"cap":"Hello {name}, welcome! Me Richu hu"}}
+
+START=["kal","aaj","parso","kal raat","subah","shaam ko","abhi abhi","thodi der pehle","pichle hafte","ravivar ko"]
+PLACE=["bazar me","school me","raste me","ghar pe","chhat pe","dukan pe","ground me","station pe","dost ke ghar","online me"]
+EVENT=["bahut bheed thi","sir ne daant diya","phone gir gaya","paise khatam ho gaye","bahut maza aaya","neend aa gayi","ladai ho gayi","bahut hasa","mood kharab ho gaya","ek nayi cheez dekhi","light chali gayi","baarish shuru ho gayi"]
+END=["tu hota to acha hota","tu tha kyu nahi","ye tujhe batana hi tha","me to shocked ho gaya","aage kya hua pata hai","tu sunega to hasega","ab me kya karu","tu bata kya karu","ispe baad me baat karenge","me to soch bhi nahi pa raha"]
+REPLY_PAIRS=[("bhai kal exam hai, kuch pada hai?","kuch nahi pada, tu hi bata dega"),("bhai paise dhar dega?","mere paas bhi nahi hai yaar"),("kal kaha tha tu?","ghar pe hi tha"),("chalo kal kahi chalte hai?","haa chalo, kaha chalega"),("mummy ne aaj daanta","kyu, kya kiya tune"),("aaj bahut bore ho raha hai","haa yaar same haal hai")]
+MOOD_LINES={"fight":["tu pagal hai","tu zyada mat bol","teri wajah se hua ye","me kyu manu teri baat"],"love":["tu bahut acha hai yaar","tujhe miss kar raha tha","tu hi mera best friend hai"],"masti":["bhai tu bahut funny hai","hasa diya tune","ye to mast tha"]}
+
+ALL_TOPICS=[]
+for s in START:
+ for p in PLACE:
+  for e in EVENT:
+   for en in END: ALL_TOPICS.append(f"{s} {p} {e}, {en}")
+random.shuffle(ALL_TOPICS); USED_IDX=0
+
+def main_kb(bot_username):
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("Add Me Babu", url=f"https://t.me/{bot_username}")],
+        [InlineKeyboardButton("Owner", url=f"tg://user?id={ADMIN}"), InlineKeyboardButton("Support", url=SUPPORT)],
+        [InlineKeyboardButton("Friends", callback_data="friends")]
+    ])
+
+def start(u,c):
+    USERS.add(u.effective_user.id)
+    # Tumhe DM me batayega
+    try: c.bot.send_message(ADMIN, f"Naya user ne start kiya: {u.effective_user.first_name} (@{u.effective_user.username}) ID: {u.effective_user.id}")
+    except: pass
+    u.message.reply_text("Hi, me Tikku Susu Richu ka dost hu. Group me add karke /chaton likho.", reply_markup=main_kb(c.bot.username))
+
 def status(u,c):
-    if not is_admin(u): return
-    u.message.reply_text(f"📊 STATUS\nClass: 8-12\nSubject: {len(DATA['10'])}+\nPic: {'✅' if 'pic' in SET else '❌'}\nCap: {SET.get('cap','Default')}")
-def setpic(u,c):
-    if not is_admin(u): return
-    if not u.message.reply_to_message or not u.message.reply_to_message.photo: u.message.reply_text("Photo ke reply kore /setpic likho"); return
-    SET['pic']=u.message.reply_to_message.photo[-1].file_id; u.message.reply_text("✅ Welcome Pic Save!")
-def setcap(u,c):
-    if not is_admin(u): return
-    if not c.args: u.message.reply_text("Likho: /setcap Welcome {name}"); return
-    SET['cap']=" ".join(c.args); u.message.reply_text(f"✅ Caption Set: {SET['cap']}")
-def setqr(u,c):
-    if not is_admin(u): return
-    if not u.message.reply_to_message or not u.message.reply_to_message.photo: u.message.reply_text("QR photo ke reply kore /setqr likho"); return
-    SET['qr']=u.message.reply_to_message.photo[-1].file_id; u.message.reply_text("✅ QR Save!")
+    if u.effective_user.id!=ADMIN: return
+    u.message.reply_text(f"STATUS\nUsers: {len(USERS)}\nGroups: {len(GROUPS)}\nBlocked: {len(BLOCKED)}\nChat: {'ON' if CHAT_ON else 'OFF'}\nMood: {MOOD}")
+
 def broadcast(u,c):
-    if not is_admin(u): return
-    if not u.message.reply_to_message: u.message.reply_text("Kono msg ke reply kore /broadcast likho"); return
-    u.message.reply_text("✅ Broadcast done! (Demo - Railway te user list add korle sobai ke jabe)")
-def btn(u,c):
-    q=u.callback_query; q.answer(); d=q.data
-    if d.startswith("lang_"): q.edit_message_text("📚 Class Select Koro:",reply_markup=kb(list(DATA.keys()),"cls_"))
-    elif d.startswith("cls_"): q.edit_message_text("📚 Subject Select Koro:",reply_markup=kb(list(DATA[d[4:]].keys()),f"sub_{d[4:]}_"))
-    elif d.startswith("sub_"):
-        _,cls,sub=d.split("_",2); q.edit_message_text(f"📖 {sub} - Chapter:",reply_markup=kb(DATA[cls][sub],"ch_"))
-    elif d.startswith("ch_"): q.edit_message_text(ans(d[3:]))
+    if u.effective_user.id!=ADMIN: return
+    if not u.message.reply_to_message: u.message.reply_text("Kisi msg ko reply karke /broadcast likho"); return
+    msg=u.message.reply_to_message
+    count=0
+    for uid in list(USERS):
+        for bot in [c.bot]: # 3 bot se bhejna ho to loop yaha
+            try: bot.forward_message(uid, msg.chat_id, msg.message_id); count+=1
+            except: pass
+    u.message.reply_text(f"Broadcast done: {count} users ko gaya")
+
+def setpic(u,c):
+    if u.effective_user.id!=ADMIN: return
+    if not u.message.reply_to_message or not u.message.reply_to_message.photo: u.message.reply_text("Photo ko reply karke /setpic likho"); return
+    # Jis bot ko likha usi ka pic change hoga
+    name=c.bot.first_name
+    if name not in SET: name="Tikku"
+    SET[name]["pic"]=u.message.reply_to_message.photo[-1].file_id
+    u.message.reply_text(f"{name} ka welcome pic set ho gaya")
+
+def setcap(u,c):
+    if u.effective_user.id!=ADMIN: return
+    if not c.args: u.message.reply_text("Likho: /setcap Welcome {name}"); return
+    name=c.bot.first_name
+    if name not in SET: name="Tikku"
+    SET[name]["cap"]=" ".join(c.args)
+    u.message.reply_text(f"{name} ka cap set: {SET[name]['cap']}")
+
+def set_mood(u,c):
+    global MOOD
+    if not c.args: return
+    MOOD=c.args[0].lower()
+    u.message.reply_text(f"Mood set: {MOOD} - /fight /love /masti")
+
+def friends_btn(u,c):
+    q=u.callback_query; q.answer()
+    q.edit_message_text("Friends:\n@TikkuBot - Tikku\n@SusuBot - Susu\n@RichuBot - Richu\nSupport: "+SUPPORT)
+
 def welcome(u,c):
+    GROUPS.add(u.message.chat_id)
+    try: c.bot.send_message(ADMIN, f"Bot ko group me add kiya: {u.message.chat.title} by {u.effective_user.first_name}")
+    except: pass
     for m in u.message.new_chat_members:
-        cap=SET.get('cap',f"👋 Welcome {m.first_name}! STEADY AI te swagoto! /start likho!")
-        if 'pic' in SET: c.bot.send_photo(u.message.chat_id,SET['pic'],caption=cap)
-        else: u.message.reply_text(cap)
-def mention(u,c):
-    t=u.message.text or ""; b="@"+c.bot.username.lower()
-    if b not in t.lower() and not (u.message.reply_to_message and u.message.reply_to_message.from_user.id==c.bot.id): return
-    q=t.replace("@"+c.bot.username,"").strip()
-    if not q: u.message.reply_text("👋 Bolo! Ki porte chao? Jemon: @Bot GyanChokkhu bujhiye dao"); return
-    u.message.reply_text(f"📚 Proshno: {q}\n\n✅ Bujhai:\n{q} holo important chapter. Shuru 3 line porichoy, Majhe 10 line example + karon diye bariye likho, Shesh 2 line. Hoye gelo 200 word!\n\nPura answer chaile /start -> Class -> Subject -> {q}")
+        if m.id==c.bot.id: continue
+        name=c.bot.first_name
+        if name not in SET: name="Tikku"
+        cap=SET[name]["cap"].replace("{name}", m.first_name)
+        if SET[name]["pic"]: c.bot.send_photo(u.message.chat_id, SET[name]["pic"], caption=cap, reply_markup=main_kb(c.bot.username))
+        else: u.message.reply_text(cap, reply_markup=main_kb(c.bot.username))
+
+def chat_loop(bots):
+    global CHAT_ON, USED_IDX
+    last=""
+    while True:
+        if CHAT_ON and GROUP_ID:
+            try:
+                # Typing dikhayega - asli lagega
+                bots[list(bots.keys())[0]].send_chat_action(GROUP_ID, ChatAction.TYPING)
+                time.sleep(2)
+            except: pass
+            if random.random()<0.4:
+                q,a=random.choice(REPLY_PAIRS)
+                n1=random.choice(list(bots.keys())); n2=random.choice([n for n in bots.keys() if n!=n1])
+                try: bots[n1].send_message(GROUP_ID, q); time.sleep(4); bots[n2].send_message(GROUP_ID, a)
+                except: pass
+            elif MOOD in MOOD_LINES:
+                name=random.choice(list(bots.keys()))
+                try: bots[name].send_message(GROUP_ID, random.choice(MOOD_LINES[MOOD]))
+                except: pass
+            else:
+                name=random.choice([n for n in bots.keys() if n!=last]); last=name
+                if USED_IDX>=len(ALL_TOPICS): USED_IDX=0; random.shuffle(ALL_TOPICS)
+                topic=ALL_TOPICS[USED_IDX]; USED_IDX+=1
+                try: bots[name].send_message(GROUP_ID, topic)
+                except: pass
+            time.sleep(random.randint(12, 25))
+        else: time.sleep(2)
+
+def chaton(u,c):
+    global CHAT_ON, GROUP_ID
+    if u.effective_user.id!=ADMIN: return
+    GROUP_ID=u.message.chat_id; GROUPS.add(GROUP_ID); CHAT_ON=True
+    u.message.reply_text("Fake Chat ON")
+def chatoff(u,c):
+    global CHAT_ON
+    if u.effective_user.id!=ADMIN: return
+    CHAT_ON=False; u.message.reply_text("Fake Chat OFF")
+
+def real_reply(u,c):
+    if not CHAT_ON: return
+    if u.message.from_user.is_bot: return
+    # Agar koi asli banda group me bole to bot usko jawab dega
+    t=u.message.text.lower()
+    if "hi" in t or "hello" in t or "kaisa" in t:
+        try: c.bot.send_chat_action(u.message.chat_id, ChatAction.TYPING); time.sleep(2)
+        except: pass
+        u.message.reply_text(random.choice(["haa bol bhai, kya haal hai?", "are tu aa gaya, kaha tha?", "bol bol, kya chal raha hai?"]))
+
+def track_block(u,c):
+    # Block track
+    if u.my_chat_member.new_chat_member.status=="kicked": BLOCKED.add(u.effective_user.id)
+
 def main():
-    up=Updater(TOKEN,use_context=True); dp=up.dispatcher
-    # ---- SOB COMMAND LOOP E ADD ----
-    cmds={"start":start,"ai":ai,"status":status,"setpic":setpic,"setcap":setcap,"setqr":setqr,"broadcast":broadcast}
-    for n,f in cmds.items(): dp.add_handler(CommandHandler(n,f))
-    dp.add_handler(MessageHandler(Filters.status_update.new_chat_members,welcome))
-    dp.add_handler(MessageHandler(Filters.text & ~Filters.command,mention))
-    dp.add_handler(CallbackQueryHandler(btn))
-    up.start_polling(); print("STEADY AI FINAL MINI RUNNING"); up.idle()
+    up1=Updater(TOKEN1,use_context=True); up2=Updater(TOKEN2,use_context=True); up3=Updater(TOKEN3,use_context=True)
+    bots={"Tikku":up1.bot,"Susu":up2.bot,"Richu":up3.bot}
+    cmds={"start":start,"status":status,"broadcast":broadcast,"setpic":setpic,"setcap":setcap,"chaton":chaton,"chatoff":chatoff,"fight":set_mood,"love":set_mood,"masti":set_mood}
+    for up in [up1,up2,up3]:
+        for n,f in cmds.items(): up.dispatcher.add_handler(CommandHandler(n,f))
+        up.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
+        up.dispatcher.add_handler(MessageHandler(Filters.status_update.new_chat_members, welcome))
+        up.dispatcher.add_handler(MessageHandler(Filters.text & ~Filters.command, real_reply))
+        up.dispatcher.add_handler(MessageHandler(Filters.status_update.my_chat_member, track_block))
+    threading.Thread(target=chat_loop, args=(bots,), daemon=True).start()
+    up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
+
 if __name__=='__main__': main()
