@@ -17,7 +17,7 @@ def init():
     db("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, class TEXT, lang TEXT, file_id TEXT, title TEXT)")
     db("CREATE TABLE IF NOT EXISTS suggestions (id INTEGER PRIMARY KEY AUTOINCREMENT, class TEXT, lang TEXT, file_id TEXT, title TEXT)")
     db("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
-    db("INSERT OR IGNORE INTO settings VALUES ('welcome_cap', '🔥 WELCOME TO STEADY AI 🔥\\n\\nHey {name}! 👋\\n\\nClass {class} | Lang {lang}\\n\\nAI se padho, Topper bano!\\nNeeche se apni Class select karo 👇')")
+    db("INSERT OR IGNORE INTO settings VALUES ('welcome_cap', '🔥 WELCOME TO STEADY AI 🔥\\n\\nHey {name}! 👋\\n\\nClass {cls} | Lang {lang}\\n\\nAI se padho, Topper bano!\\nNeeche se apni Class select karo 👇')")
     db("INSERT OR IGNORE INTO settings VALUES ('welcome_pic', '')")
     db("INSERT OR IGNORE INTO settings VALUES ('top_pic', '')")
     db("INSERT OR IGNORE INTO settings VALUES ('qr_pic', '')")
@@ -59,7 +59,7 @@ def start(update: Update, context: CallbackContext):
     name, lang, cls, score, prem = get_user(uid, update.effective_user.first_name, update.effective_user.username or "")
     if uid != ADMIN_ID:
         notify_admin(context, f"🆕 NEW USER START\n\nNaam: {update.effective_user.first_name}\nUsername: @{update.effective_user.username}\nID: {uid}")
-    cap = get_setting('welcome_cap').format(name=update.effective_user.first_name, class=cls, lang=lang)
+    cap = get_setting('welcome_cap').format(name=update.effective_user.first_name, cls=cls, lang=lang)
     pic = get_setting('welcome_pic')
     link1 = get_setting('link1'); link2 = get_setting('link2'); botname = get_setting('bot_username')
     kb = [
