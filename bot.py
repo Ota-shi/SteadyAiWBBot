@@ -159,6 +159,6 @@ up3.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS,
 up1.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
 up2.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
 up3.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
-    up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
+up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
 
 if __name__=='__main__': main()
