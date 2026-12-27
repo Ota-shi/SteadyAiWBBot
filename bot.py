@@ -139,7 +139,7 @@ def real_reply(u,c):
         try: c.bot.send_chat_action(u.message.chat_id, ChatAction.TYPING); time.sleep(2)
         except: pass
         u.message.reply_text(random.choice(["haa bol bhai, kya haal hai?", "are tu aa gaya, kaha tha?", "bol bol, kya chal raha hai?"]))
-
+if True:
     up1 = Updater(TOKEN1, use_context=True)
     up2 = Updater(TOKEN2, use_context=True)
     up3 = Updater(TOKEN3, use_context=True)
