@@ -106,7 +106,7 @@ def chat_loop(bots):
                 n1=random.choice(list(bots.keys())); n2=random.choice([n for n in bots.keys() if n!=n1])
                 try: bots[n1].send_message(GROUP_ID, q); time.sleep(4); bots[n2].send_message(GROUP_ID, a)
                 except: pass
-            elif MOOD in MOOD_LINES:
+            elif MOOD in MOOD_LINES and random.random()<0.2:
                 name=random.choice(list(bots.keys()))
                 try: bots[name].send_message(GROUP_ID, random.choice(MOOD_LINES[MOOD]))
                 except: pass
@@ -139,6 +139,15 @@ def chatoff(u,c):
     except: pass
     CHAT_ON=False; u.message.reply_text("Fake Chat OFF")
 
+def modes_cmd(u,c):
+    u.message.reply_text("Modes:\n/fight - Ladai mode\n/love - Pyar mode\n/masti - Masti mode\n/modes - Ye list")
+def set_fight(u,c):
+    global MOOD; MOOD="fight"; u.message.reply_text("Mood set: fight 😡")
+def set_love(u,c):
+    global MOOD; MOOD="love"; u.message.reply_text("Mood set: love ❤️")
+def set_masti(u,c):
+    global MOOD; MOOD="masti"; u.message.reply_text("Mood set: masti 😂")
+
 def real_reply(u,c):
     if not CHAT_ON: return
     if u.message.from_user.is_bot: return
@@ -153,6 +162,18 @@ if True:
     up2 = Updater(TOKEN2, use_context=True)
     up3 = Updater(TOKEN3, use_context=True)
     bots = {"Tikku": up1.bot, "Susu": up2.bot, "Richu": up3.bot}
+up1.dispatcher.add_handler(CommandHandler("modes", modes_cmd))
+up2.dispatcher.add_handler(CommandHandler("modes", modes_cmd))
+up3.dispatcher.add_handler(CommandHandler("modes", modes_cmd))
+up1.dispatcher.add_handler(CommandHandler("fight", set_fight))
+up2.dispatcher.add_handler(CommandHandler("fight", set_fight))
+up3.dispatcher.add_handler(CommandHandler("fight", set_fight))
+up1.dispatcher.add_handler(CommandHandler("love", set_love))
+up2.dispatcher.add_handler(CommandHandler("love", set_love))
+up3.dispatcher.add_handler(CommandHandler("love", set_love))
+up1.dispatcher.add_handler(CommandHandler("masti", set_masti))
+up2.dispatcher.add_handler(CommandHandler("masti", set_masti))
+up3.dispatcher.add_handler(CommandHandler("masti", set_masti))
 up1.dispatcher.add_handler(CommandHandler("chaton", chaton))
 up2.dispatcher.add_handler(CommandHandler("chaton", chaton))
 up3.dispatcher.add_handler(CommandHandler("chaton", chaton))
