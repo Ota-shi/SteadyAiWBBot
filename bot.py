@@ -144,12 +144,21 @@ def main():
     up1=Updater(TOKEN1,use_context=True); up2=Updater(TOKEN2,use_context=True); up3=Updater(TOKEN3,use_context=True)
     bots={"Tikku":up1.bot,"Susu":up2.bot,"Richu":up3.bot}
     cmds={"start":start,"status":status,"broadcast":broadcast,"setpic":setpic,"setcap":setcap,"chaton":chaton,"chatoff":chatoff,"fight":set_mood,"love":set_mood,"masti":set_mood}
-    for u in [up1, up2, up3]:
-    u.dispatcher.add_handler(CommandHandler("start", start))
-    u.dispatcher.add_handler(CommandHandler("broadcast", broadcast_cmd))
-    u.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
-    u.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
-    u.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
+    up1.dispatcher.add_handler(CommandHandler("start", start))
+up2.dispatcher.add_handler(CommandHandler("start", start))
+up3.dispatcher.add_handler(CommandHandler("start", start))
+up1.dispatcher.add_handler(CommandHandler("broadcast", broadcast_cmd))
+up2.dispatcher.add_handler(CommandHandler("broadcast", broadcast_cmd))
+up3.dispatcher.add_handler(CommandHandler("broadcast", broadcast_cmd))
+up1.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
+up2.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
+up3.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
+up1.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
+up2.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
+up3.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
+up1.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
+up2.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
+up3.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
     up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
 
 if __name__=='__main__': main()
