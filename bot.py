@@ -3,7 +3,7 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Updater, CommandHandler, CallbackContext, CallbackQueryHandler, MessageHandler, Filters
 
 TOKEN = os.getenv("TOKEN")
-ADMIN_ID = 123456789 # 👈 Apna Telegram ID daalo
+ADMIN_ID = 7088023034 # 👈 Apna Telegram ID daalo
 
 # ================= DATABASE =================
 def db(q,p=()):
