@@ -2,7 +2,7 @@ import os, random, time, threading
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ChatAction
 from telegram.ext import Updater, CommandHandler, CallbackQueryHandler, MessageHandler, Filters, ChatMemberHandler
 TOKEN1=os.getenv("TOKEN1"); TOKEN2=os.getenv("TOKEN2"); TOKEN3=os.getenv("TOKEN3")
-ADMIN=123456789
+ADMIN=7088023034
 SUPPORT="https://t.me/+9pacVks3-1djZWE1"
 CHAT_ON=False; GROUP_ID=None; MOOD="masti"
 USERS=set(); GROUPS=set(); BLOCKED=set()
@@ -78,8 +78,7 @@ def set_mood(u,c):
 
 def friends_btn(u,c):
     q=u.callback_query; q.answer()
-    q.edit_message_text("Friends:\n@TikkuBot - Tikku\n@SusuBot - Susu\n@RichuBot - Richu\nSupport: "+SUPPORT)
-
+    q.edit_message_text("Friends:\n@ItikkuBot - Tikku\n@IsusuuBot - Susu\n@IrichuBot - Richu\nSupport: "+SUPPORT)
 def welcome(u,c):
     GROUPS.add(u.message.chat_id)
     try: c.bot.send_message(ADMIN, f"Bot ko group me add kiya: {u.message.chat.title} by {u.effective_user.first_name}")
@@ -122,12 +121,22 @@ def chat_loop(bots):
 
 def chaton(u,c):
     global CHAT_ON, GROUP_ID
-    if u.effective_user.id!=ADMIN: return
+    try:
+        m = c.bot.get_chat_member(u.message.chat_id, u.effective_user.id)
+        if m.status not in ["creator", "administrator"]:
+            u.message.reply_text("Sirf group Admin /chaton kar sakta hai")
+            return
+    except: pass
     GROUP_ID=u.message.chat_id; GROUPS.add(GROUP_ID); CHAT_ON=True
     u.message.reply_text("Fake Chat ON")
 def chatoff(u,c):
     global CHAT_ON
-    if u.effective_user.id!=ADMIN: return
+    try:
+        m = c.bot.get_chat_member(u.message.chat_id, u.effective_user.id)
+        if m.status not in ["creator", "administrator"]:
+            u.message.reply_text("Sirf group Admin /chatoff kar sakta hai")
+            return
+    except: pass
     CHAT_ON=False; u.message.reply_text("Fake Chat OFF")
 
 def real_reply(u,c):
