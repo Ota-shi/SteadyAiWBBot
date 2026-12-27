@@ -140,8 +140,9 @@ def real_reply(u,c):
         except: pass
         u.message.reply_text(random.choice(["haa bol bhai, kya haal hai?", "are tu aa gaya, kaha tha?", "bol bol, kya chal raha hai?"]))
 
-def main():
-    up1=Updater(TOKEN1,use_context=True); up2=Updater(TOKEN2,use_context=True); up3=Updater(TOKEN3,use_context=True)
+    up1 = Updater(TOKEN1, use_context=True)
+    up2 = Updater(TOKEN2, use_context=True)
+    up3 = Updater(TOKEN3, use_context=True)
     bots={"Tikku":up1.bot,"Susu":up2.bot,"Richu":up3.bot}
     cmds={"start":start,"status":status,"broadcast":broadcast,"setpic":setpic,"setcap":setcap,"chaton":chaton,"chatoff":chatoff,"fight":set_mood,"love":set_mood,"masti":set_mood}
     up1.dispatcher.add_handler(CommandHandler("start", start))
@@ -160,5 +161,3 @@ up1.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_
 up2.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
 up3.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
 up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
-
-if __name__=='__main__': main()
