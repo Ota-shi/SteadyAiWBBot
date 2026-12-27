@@ -144,11 +144,10 @@ def main():
     up1=Updater(TOKEN1,use_context=True); up2=Updater(TOKEN2,use_context=True); up3=Updater(TOKEN3,use_context=True)
     bots={"Tikku":up1.bot,"Susu":up2.bot,"Richu":up3.bot}
     cmds={"start":start,"status":status,"broadcast":broadcast,"setpic":setpic,"setcap":setcap,"chaton":chaton,"chatoff":chatoff,"fight":set_mood,"love":set_mood,"masti":set_mood}
-    for up in [up1,up2,up3]:
-        for n,f in cmds.items(): up.dispatcher.add_handler(CommandHandler(n,f))
-        up.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
-        up.dispatcher.add_handler(MessageHandler(Filters.status_update.new_chat_members, welcome))
-        up.dispatcher.add_handler(MessageHandler(Filters.text & ~Filters.command, real_reply))
+    for u in [up1, up2, up3]:
+    u.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
+    u.dispatcher.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome))
+    u.dispatcher.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, real_reply))
     threading.Thread(target=chat_loop, args=(bots,), daemon=True).start()
     up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
 
