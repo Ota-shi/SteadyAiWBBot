@@ -1,7 +1,6 @@
 import os, random, time, threading
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ChatAction
-from telegram.ext import Updater, CommandHandler, CallbackQueryHandler, MessageHandler, Filters
-
+from telegram.ext import Updater, CommandHandler, CallbackQueryHandler, MessageHandler, Filters, ChatMemberHandler
 TOKEN1=os.getenv("TOKEN1"); TOKEN2=os.getenv("TOKEN2"); TOKEN3=os.getenv("TOKEN3")
 ADMIN=123456789
 SUPPORT="https://t.me/+9pacVks3-1djZWE1"
@@ -154,7 +153,7 @@ def main():
         up.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
         up.dispatcher.add_handler(MessageHandler(Filters.status_update.new_chat_members, welcome))
         up.dispatcher.add_handler(MessageHandler(Filters.text & ~Filters.command, real_reply))
-        up.dispatcher.add_handler(MessageHandler(Filters.status_update.my_chat_member, track_block))
+        up.up.dispatcher.add_handler(ChatMemberHandler(track_block, ChatMemberHandler.MY_CHAT_MEMBER))
     threading.Thread(target=chat_loop, args=(bots,), daemon=True).start()
     up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
 
