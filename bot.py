@@ -140,10 +140,6 @@ def real_reply(u,c):
         except: pass
         u.message.reply_text(random.choice(["haa bol bhai, kya haal hai?", "are tu aa gaya, kaha tha?", "bol bol, kya chal raha hai?"]))
 
-def track_block(u,c):
-    # Block track
-    if u.my_chat_member.new_chat_member.status=="kicked": BLOCKED.add(u.effective_user.id)
-
 def main():
     up1=Updater(TOKEN1,use_context=True); up2=Updater(TOKEN2,use_context=True); up3=Updater(TOKEN3,use_context=True)
     bots={"Tikku":up1.bot,"Susu":up2.bot,"Richu":up3.bot}
@@ -153,7 +149,6 @@ def main():
         up.dispatcher.add_handler(CallbackQueryHandler(friends_btn, pattern="friends"))
         up.dispatcher.add_handler(MessageHandler(Filters.status_update.new_chat_members, welcome))
         up.dispatcher.add_handler(MessageHandler(Filters.text & ~Filters.command, real_reply))
-        up.up.dispatcher.add_handler(ChatMemberHandler(track_block, ChatMemberHandler.MY_CHAT_MEMBER))
     threading.Thread(target=chat_loop, args=(bots,), daemon=True).start()
     up1.start_polling(); up2.start_polling(); up3.start_polling(); print("FULL BOT RUNNING"); up1.idle()
 
