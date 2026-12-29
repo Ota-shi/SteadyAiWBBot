@@ -262,7 +262,7 @@ def modes_cmd(u,c): u.message.reply_text("Modes:\n/fight /love /normal /masti /d
 def set_mode(mode):
     @admin_only
     def fn(u,c):
-                GROUP_MODE[u.effective_chat.id]=mode; GROUPS.add(u.effective_chat.id); CHAT_ON_GROUPS.add(u.effective_chat.id)
+        GROUP_MODE[u.effective_chat.id]=mode; GROUPS.add(u.effective_chat.id); CHAT_ON_GROUPS.add(u.effective_chat.id)
         n=get_name(c.bot); mark_bot_in_group(u.effective_chat.id,n); BOT_GROUPS[n].add(u.effective_chat.id); BOT_ON_GROUPS[n].add(u.effective_chat.id)
         msgs={"fight":"Fight ON","love":"Love ON","normal":"Normal ON","masti":"Masti ON","horror":"Horror ON","drama":"Drama ON!","sad":"Sad ON!"}
         u.message.reply_text(msgs[mode])
